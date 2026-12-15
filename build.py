@@ -1,4 +1,6 @@
 # Genera index.html e i QR. Modifica SITE_URL se il tuo indirizzo GitHub Pages è diverso.
+from hashlib import sha256
+from pathlib import Path
 from PIL import Image
 import qrcode, html
 
@@ -56,6 +58,9 @@ menu = [
   ("Falafel","panino o arrotolato · falafel*, insalata, pomodoro, cipolla, verza, salse",5),
   ("Hamburger","carne di vitello*, insalata, pomodoro, cipolla, verza, salse",5),
   ("Hot dog","wurstel, salse",3)],""),
+ ("tacos","Tacos","tacos.jpg",[
+  ("Tacos kebab","kebab*, patatine fritte*, formaggio, salse a scelta",6),
+  ("Tacos pollo","cotoletta di pollo*, patatine fritte*, formaggio, salse a scelta",6)],""),
  ("piatti","Piatti",None,[
   ("Piatto kebab","kebab*, insalata, pomodoro, cipolla, verza, patatine fritte*, salse",7),
   ("Piatto falafel","falafel*, insalata, pomodoro, cipolla, verza, patatine fritte*, salse",7),
@@ -74,7 +79,7 @@ menu = [
   ("Bibite in lattina","33 cl · Coca Cola, Fanta, Sprite",2),("Coca Cola 1,5 lt","",3.5)],""),
 ]
 nav = [("pizze","Le nostre pizze"),("speciali","Pizze speciali"),("calzoni","Calzoni"),("maxi","Pizze Maxi"),
-       ("farinata","Farinata"),("kebab","Kebab"),("panini","Panini"),("piatti","Piatti"),
+       ("farinata","Farinata"),("kebab","Kebab"),("panini","Panini"),("tacos","Tacos"),("piatti","Piatti"),
        ("menu-piatti","Menù piatti"),("menu-panini","Menù panini"),("snack","Snack"),("dolci","Dolci"),
        ("bevande","Bevande"),("contatti","Contatti")]
 
@@ -86,8 +91,11 @@ for sid,title,img,items,note in menu:
     h=f'<section id="{sid}"><h2><span class="dia"></span>{esc(title)}<i></i></h2>'
     if note and not note.startswith('*'): h+=f'<p class="sub">{esc(note)}</p>'
     if img:
-        W,H=Image.open('img/'+img).size
-    if img: h+=f'<figure class="ph{" sm" if img in ("speciali.jpg","farinata.jpg","patatine.jpg") else ""}"><img src="img/{img}" alt="{esc(title)}" width="{W}" height="{H}"></figure>'
+        path = Path('img') / img
+        with Image.open(path) as photo:
+            W, H = photo.size
+        revision = sha256(path.read_bytes()).hexdigest()[:12]
+    if img: h+=f'<figure class="ph{" sm" if img in ("speciali.jpg","farinata.jpg","patatine.jpg") else ""}"><img src="img/{img}?v={revision}" alt="{esc(title)}" width="{W}" height="{H}"></figure>'
     h+='<ul>'
     for n,d,p in items:
         h+=f'<li><div class="row"><b>{esc(n)}</b><span class="dots"></span><em>{eur(p)}</em></div>'
