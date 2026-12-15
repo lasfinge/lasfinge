@@ -85,7 +85,9 @@ secs=[]
 for sid,title,img,items,note in menu:
     h=f'<section id="{sid}"><h2><span class="dia"></span>{esc(title)}<i></i></h2>'
     if note and not note.startswith('*'): h+=f'<p class="sub">{esc(note)}</p>'
-    if img: h+=f'<figure class="ph{" sm" if img in ("speciali.jpg","farinata.jpg","patatine.jpg") else ""}"><img src="img/{img}" alt="{esc(title)}" loading="lazy"></figure>'
+    if img:
+        W,H=Image.open('img/'+img).size
+    if img: h+=f'<figure class="ph{" sm" if img in ("speciali.jpg","farinata.jpg","patatine.jpg") else ""}"><img src="img/{img}" alt="{esc(title)}" width="{W}" height="{H}"></figure>'
     h+='<ul>'
     for n,d,p in items:
         h+=f'<li><div class="row"><b>{esc(n)}</b><span class="dots"></span><em>{eur(p)}</em></div>'
@@ -108,31 +110,36 @@ page=f'''<!doctype html>
 <meta property="og:image" content="img/hero.jpg">
 <meta name="theme-color" content="#0d0d0d">
 <link rel="icon" href="img/logo.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,500;0,700;1,300&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
+@font-face{{font-family:'Montserrat';src:url(fonts/montserrat-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}}
+@font-face{{font-family:'Montserrat';src:url(fonts/montserrat-latin-400-italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}}
+@font-face{{font-family:'Montserrat';src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}}
+@font-face{{font-family:'Montserrat';src:url(fonts/montserrat-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}}
+@font-face{{font-family:'Playfair';src:url(fonts/playfair-display-latin-600-italic.woff2) format('woff2');font-weight:600;font-style:italic;font-display:swap}}
 :root{{--gold:#d4af37;--bg:#0d0d0d;--ink:#fff;--mut:#a9a9a9;--line:#2a2615}}
 *{{box-sizing:border-box;margin:0;padding:0}}
-html{{scroll-behavior:smooth;scroll-padding-top:70px}}
-body{{background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;max-width:560px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}}
+html{{scroll-padding-top:64px;-webkit-text-size-adjust:100%}}
+body{{background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;max-width:560px;margin:0 auto;padding-bottom:84px}}
 header{{background:{GOLD_BG};text-align:center;padding:12px 0 0;border-radius:0 0 50% 50%/0 0 28px 28px;overflow:hidden}}
-header img{{width:68%;max-width:340px;display:block;margin:0 auto}}
+header img{{width:68%;max-width:340px;height:auto;display:block;margin:0 auto}}
 .hero{{text-align:center;padding:36px 20px 28px}}
 .hero h1{{font-size:clamp(34px,10vw,48px);font-weight:700;letter-spacing:.5px}}
-.hero .tag{{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--gold);font-size:clamp(22px,6vw,30px);letter-spacing:2px;text-transform:uppercase;margin-top:26px}}
-.cover{{width:100%;display:block}}
-.info{{text-align:center;padding:28px 20px;line-height:2;font-size:18px;font-weight:300}}
+.hero .tag{{font-family:Playfair,serif;font-style:italic;font-weight:600;color:var(--gold);font-size:clamp(22px,6vw,30px);letter-spacing:2px;text-transform:uppercase;margin-top:26px}}
+.cover{{width:100%;height:auto;display:block}}
+.info{{text-align:center;padding:28px 20px;line-height:2;font-size:18px;font-weight:400}}
 .info b{{font-weight:700}}
+.wa{{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:#76b83f;color:#0d0d0c;text-decoration:none;font-weight:800;font-size:16px;padding:14px 22px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.45);white-space:nowrap}}
+.wa svg{{width:22px;height:22px}}
 .cta{{display:block;margin:0 20px 26px;padding:16px;border-radius:40px;background:var(--gold);color:#111;text-align:center;font-weight:700;text-decoration:none;letter-spacing:.5px}}
-nav{{position:sticky;top:0;z-index:10;background:#111;border-bottom:1px solid var(--line);display:flex;gap:10px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}}
-nav::-webkit-scrollbar{{display:none}}
+nav{{position:sticky;top:0;z-index:10;background:#111;border-bottom:1px solid var(--line)}}
+nav .in{{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:12px 16px;scrollbar-width:none}}
+nav .in::-webkit-scrollbar{{display:none}}
 nav a{{flex:none;border:2px solid var(--gold);border-radius:30px;padding:10px 20px;color:var(--gold);font-weight:700;font-size:14px;text-transform:uppercase;text-decoration:none;white-space:nowrap}}
-nav a.on{{background:var(--gold);color:#111}}
 section{{padding:34px 20px 6px}}
 h2{{display:flex;align-items:center;gap:14px;color:var(--gold);font-size:clamp(24px,7vw,32px);text-transform:uppercase;font-weight:700;white-space:nowrap}}
 h2 i{{flex:1;height:2px;background:var(--gold);min-width:20px}}
 .dia{{width:14px;height:14px;background:#6aa84f;transform:rotate(45deg) scale(.8);flex:none}}
-.sub{{color:var(--mut);font-style:italic;font-weight:300;margin-top:4px;font-size:18px}}
+.sub{{color:var(--mut);font-style:italic;font-weight:400;margin-top:4px;font-size:18px}}
 .ph{{margin:18px 0 6px;border:2px solid var(--gold)}}
 .ph.sm{{width:60%;margin-left:auto;margin-right:auto}}
 .ph img{{display:block;width:100%;height:auto}}
@@ -142,25 +149,24 @@ li{{padding:18px 0;border-bottom:1px solid var(--line)}}
 .row b{{font-size:clamp(17px,4.8vw,22px);text-transform:uppercase;font-weight:700}}
 .dots{{flex:1;border-bottom:2px dotted rgba(212,175,55,.6);transform:translateY(-4px);min-width:10px}}
 .row em{{font-style:normal;color:var(--gold);font-weight:700;font-size:clamp(17px,4.8vw,22px);white-space:nowrap}}
-li p{{color:var(--mut);font-style:italic;font-weight:300;margin-top:8px;font-size:clamp(16px,4.6vw,21px);line-height:1.35}}
-.foot{{color:var(--mut);font-style:italic;font-weight:300;margin-top:16px}}
+li p{{color:var(--mut);font-style:italic;font-weight:400;margin-top:8px;font-size:clamp(16px,4.6vw,21px);line-height:1.35}}
+.foot{{color:var(--mut);font-style:italic;font-weight:400;margin-top:16px}}
 #contatti dl{{margin-top:24px}}
 #contatti dt{{color:var(--gold);font-weight:700;text-transform:uppercase;font-size:15px;margin-top:26px}}
 #contatti dd{{font-weight:700;font-size:21px;line-height:1.5;margin:8px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line)}}
 #contatti a{{color:#fff;text-decoration:none;border-bottom:2px solid #fff}}
 .qr{{text-align:center;margin:34px 0 10px}}
 .qr h3{{color:var(--gold);text-transform:uppercase;font-size:18px;margin-bottom:18px}}
-.qr img{{width:190px;background:#fff;padding:16px;border-radius:18px}}
-footer{{text-align:center;color:var(--mut);font-weight:300;font-size:14px;line-height:1.8;padding:30px 20px 34px;border-top:1px solid var(--line);margin:34px 20px 0}}
-footer img{{width:64px;border-radius:50%;margin-bottom:12px}}
+.qr img{{width:190px;height:190px;background:#fff;padding:16px;border-radius:18px}}
+footer{{text-align:center;color:var(--mut);font-weight:400;font-size:14px;line-height:1.8;padding:30px 20px 34px;border-top:1px solid var(--line);margin:34px 20px 0}}
+footer img{{width:64px;height:64px;object-fit:cover;border-radius:50%;margin-bottom:12px}}
 footer b{{color:var(--gold)}}
 </style></head><body>
-<header><img src="img/logo.jpg" alt="La Sfinge"></header>
+<header><img src="img/logo.jpg" alt="La Sfinge" width="600" height="550"></header>
 <div class="hero"><h1>PIZZA &amp; KEBAB</h1><p class="tag">Il gusto che conquista</p></div>
-<img class="cover" src="img/hero.jpg" alt="Pizza e kebab">
+<img class="cover" src="img/hero.jpg" alt="Pizza e kebab" width="1000" height="445">
 <div class="info"><b>Via Matteotti 32</b>, Lanzo Torinese<br>Tutti i giorni <b>11:00–15:00 · 17:00–23:00</b></div>
-<a class="cta" href="{wa}?text={esc(WA_TEXT.replace(" ","%20"))}">Ordina su WhatsApp</a>
-<nav id="nav">{"".join(f'<a href="#{i}">{esc(t)}</a>' for i,t in nav)}</nav>
+<nav><div class="in">{"".join(f'<a href="#{i}">{esc(t)}</a>' for i,t in nav)}</div></nav>
 {"".join(secs)}
 <section id="contatti"><h2><span class="dia"></span>Contatti<i></i></h2><dl>
 <dt>Ordinazioni su WhatsApp</dt><dd><a href="{wa}">353 231 7338</a></dd>
@@ -168,15 +174,10 @@ footer b{{color:var(--gold)}}
 <dt>Orari</dt><dd>Aperti tutti i giorni<br>11:00 – 15:00 · 17:00 – 23:00</dd>
 <dt>Consegna a domicilio</dt><dd>Spesa minima 10 €<br>A Lanzo 2,00 € · Fuori Lanzo 3,00 €</dd>
 <dt>Dove siamo</dt><dd><a href="https://maps.google.com/?q=Via+Matteotti+32+Lanzo+Torinese" target="_blank" rel="noopener">Via Matteotti 32, Lanzo Torinese</a></dd></dl>
-<div class="qr"><h3>Scansiona e ordina su WhatsApp</h3><img src="img/qr-whatsapp.png" alt="QR WhatsApp"></div></section>
-<footer><img src="img/logo.jpg" alt=""><br><b>LA SFINGE</b> · Pizza &amp; Kebab · Via Matteotti 32, Lanzo Torinese<br>Tel. 0123 29679 · WhatsApp 353 231 7338</footer>
-<script>
-(function(){{var links=[].slice.call(document.querySelectorAll('#nav a'));
-if(!('IntersectionObserver' in window))return;
-var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting){{links.forEach(function(a){{a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)}});
-var on=document.querySelector('#nav a.on');if(on)on.scrollIntoView({{inline:'center',block:'nearest'}});}}}})}},{{rootMargin:'-30% 0px -60% 0px'}});
-links.forEach(function(a){{var t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)}});}})();
-</script></body></html>'''
+<div class="qr"><h3>Scansiona e ordina su WhatsApp</h3><img src="img/qr-whatsapp.png" alt="QR WhatsApp" width="190" height="190"></div></section>
+<footer><img src="img/logo.jpg" alt="" width="64" height="64"><br><b>LA SFINGE</b> · Pizza &amp; Kebab · Via Matteotti 32, Lanzo Torinese<br>Tel. 0123 29679 · WhatsApp 353 231 7338</footer>
+<a class="wa" href="{wa}" aria-label="Ordina su WhatsApp"><svg viewBox="0 0 24 24" fill="#0d0d0c"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Ordina su WhatsApp</a>
+</body></html>'''
 open('index.html','w',encoding='utf-8').write(page)
 
 def qr(data,out):
